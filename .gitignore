@@ -1,0 +1,22 @@
+# Build outputs
+bin/
+obj/
+*.user
+*.suo
+*.pdb
+.vs/
+
+# Local runtime / caches
+.rocblas_cache/
+__pycache__/
+*.pyc
+
+# Large binary releases are tracked separately under releases/
+publish/
+publish_new/
+tests/
+envs/
+backups/
+
+# Release assets are uploaded via GitHub Releases, not tracked in git
+releases/*.zip

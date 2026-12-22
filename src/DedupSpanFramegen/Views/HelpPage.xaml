@@ -1,0 +1,73 @@
+<UserControl
+    x:Class="DedupSpanFramegen.Views.HelpPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="22,18">
+        <StackPanel Spacing="16" MaxWidth="880">
+            <TextBlock Text="使用说明" FontSize="24" FontWeight="SemiBold" />
+
+            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="正确顺序：先去重，再（超分/插帧）" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock TextWrapping="Wrap" Text="超分推理约占全链 98% 耗时。先在解码端按帧号删掉重复帧，能少做约 17% 的推理，实测整片省 20.8% 时间。先超分再去重不只是慢：那些高分辨率重复帧会被下游光流原样丢掉。" />
+                    <TextBlock TextWrapping="Wrap" Text="插帧可选三档：after（超分后再插帧，快，默认）；before（先在源分辨率插帧，再逐帧超分全部 2n-1 帧——插帧位也有真实超分细节，不会出现合成帧发糊，但超分量翻倍、耗时约 2 倍）；off（不插帧，按原时隙帧率输出 n 帧）。队列项各自独立保存这一选项。" />
+                    <TextBlock TextWrapping="Wrap" Text="锐化可选三档，位置固定在 SPAN 之后、插帧之前：edge（默认，Canny 只锐手臂/衣服等大轮廓，不锐织物纹理；强度 0.45 时轮廓锐度实测≈RealESRGAN x2，但纹理更自然）；strong（边缘阈值更宽，适合压缩较重的片源）；off（关闭）。纯 CPU 约 11ms/帧，队列项各自独立保存。" />
+                    <TextBlock TextWrapping="Wrap" Text="超分引擎四选一：ncnn Vulkan（默认，便携包内置，约 0.2 秒/帧）；ROCm-fast / RealPLKSR 2x（推荐，便携包自带 C++/HIP 的 rsr.exe + 权重 + rocBLAS 运行库，无需 Python/HIP SDK，约 0.5 秒/帧，非 GAN、无幻觉纹理，画质与 PyTorch 版逐像素一致，只需系统 AMD 驱动提供 HIP 运行时）；ROCm / RealPLKSR 2x（PyTorch 版，需另配 torch ROCm + spandrel + opencv 环境并填 python.exe 路径，约 0.79 秒/帧）；关闭超分（源分辨率直通，跳过模型推理，出片时间大幅缩短）。缺依赖时自动回退 ncnn，不影响出片。队列项各自独立保存引擎选择。" />
+                    <TextBlock TextWrapping="Wrap" Text="关闭超分时：仍走判重 → 按 keep 从源片取原始分辨率 RGBA → 锐化（可选）→ 光流/插帧（可选）→ 编码；模型与输出倍率的下拉会禁用但保留原值，重新选回任一超分引擎即恢复。插帧的 after/before 在此时都只表示插帧位于锐化之前或之后，不再有 SPAN 阶段。" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="跳帧通过 VapourSynth/ffms2 的帧号随机取帧实现，被跳过的帧根本不进推理；ffmpeg 的 select 表达式在 Windows 命令行长度和解析器 100 项上限下都做不到。" />
+                </StackPanel>
+            </Border>
+
+            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="第一次使用" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock TextWrapping="Wrap" Text="1. 在「引擎设置」中选择便携包目录，点「运行环境自检」，全部 OK 再继续。" />
+                    <TextBlock TextWrapping="Wrap" Text="2. 在「运行管线」选「超分模型」（默认真人实拍 SPAN 2x；另有 Nomos8k weak/medium/strong、ClearReality4x、AnimeVideo v3 的 x2/x3/x4）。「输出倍率」默认 2=4K：4x/3x 模型先超到原生倍率再 Lanczos 高质量缩到 4K，不会撑爆显存。" />
+                    <TextBlock TextWrapping="Wrap" Text="选好源视频和输出文件，保持「自动判定参数」勾选：程序读片源与显卡，自动填时隙率、输出帧率、码率、编码器、FG 后端和音轨策略；判重预扫后再用真实判重比例校正 24/25 并重算 TARGET。23.976 内容统一落到 24 时隙。" />
+                    <TextBlock TextWrapping="Wrap" Text="3. 展开高级参数，设 SKIP=1000、LIMIT=120 跑 10 秒小段。LIMIT 是 keep 列表的帧数，不是秒：24 fps 时 3 秒约 72 帧、29.97 fps 时 3 秒约 90 帧；也可以直接在「段长（秒）」里填 3，程序会自动换算。日志里应看到「120 → 239 帧 [PASS]」。" />
+                    <TextBlock TextWrapping="Wrap" Text="4. 点「内容核对」跑 verify_align.py：中位 0.0 ms、最大正好 1.00 帧才算对。" />
+                    <TextBlock TextWrapping="Wrap" Text="5. 清掉 SKIP/LIMIT 跑整片。音轨按整片 copy，一个字节都不动。" />
+                </StackPanel>
+            </Border>
+
+            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="批量队列（每项独立参数）" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock TextWrapping="Wrap" Text="在「运行管线」调好一套参数后点「加入队列」，或切到「批量队列」用「批量添加文件」一次导入多片。队列里每一项都保存自己独立的参数副本：模型、输出倍率、时隙率、编码器、FG 后端、GPU/光流设备、SKIP/LIMIT 等互不影响；自动判定和判重后的时隙率校正也只改当前项。" />
+                    <TextBlock TextWrapping="Wrap" Text="选中一项后，下方「选中项参数」编辑的就是这一项；改完点「保存参数」。「自动判定此项」会只探测这一项的片源并填参数；「用运行页参数覆盖」可把运行页当前设置复制进来。勾选框取消的项会跳过，上移/下移调整执行顺序。" />
+                    <TextBlock TextWrapping="Wrap" Text="点「开始队列」后按顺序执行：某一项失败不会中断后面的项，失败原因写在该项的 Message 和日志里。再次点开始会跳过已完成项；要重跑请勾选「重跑已完成项」。「取消队列」会终止当前项及整队。队列持久化在 %LOCALAPPDATA%\DedupSpanFramegen\queue.json，程序重启后仍在；上次退出时正在运行的项会被重置为等待。" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="队列是顺序执行，不并发：同一块显卡上同时跑两条 4K 管道只会争显存和带宽。建议先用一块短段验证参数，再把同参数的多个片源批量加入。" />
+                </StackPanel>
+            </Border>
+
+            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="硬件与引擎要求" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock TextWrapping="Wrap" Text="Windows 10/11 x64、AMD RDNA4 或 RDNA2/3、较新驱动（Vulkan 1.3）。自动判定会按显卡型号选：RDNA4 → ML FG 4.x + AV1，RDNA3 → FSR3 FG + AV1，RDNA2 → FSR3 FG + HEVC。Vulkan GPU 默认 -1：运行时枚举 ncnn 设备，独显优先；若独显不可用会自动试其他设备。日志开头会列出每个 Vulkan 设备的编号和名称。如果列表里只有核显，说明独显的 Vulkan 驱动/ICD 没暴露给系统，装最新 AMD 驱动后再试；显式填错编号也会自动回退。" />
+                    <TextBlock TextWrapping="Wrap" Text="显存：1080p→4K 全链约 4.3 GB，8 GB 卡可用；5120×2880 约 6.9 GB 会紧张。4x 模型会先超到 8K 再缩回 4K，显存峰值更高；显存不足时 ncnn 的 Vulkan 分配会直接失败，换 2x 模型即可。高级参数里的「CPU 兜底」默认关闭；只有所有 Vulkan 设备都跑不通时才建议打开，速度会慢几十倍。" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="混合显卡笔记本：ncnn 超分与 FSR 插帧均已自动选高性能独显。新版 fsr_framegen.exe 启动时会打印 adapter [high-performance]: 显卡名与专用显存；若日志里仍是核显并出现 frame index mismatch on stdin，说明该显卡的 Vulkan/D3D12 驱动未正确暴露独显，请更新 AMD Adrenalin 驱动。个别驱动可设系统环境变量 FFX_ADAPTER=6800M（按名称子串或索引匹配）后重启程序强制指定，无需改注册表。" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="光流设备（OpenCV DIS）：默认 auto，日志开头会打印 flow: OpenCL device=...；混合显卡上若它选到核显并在真尺寸崩，脚本会自动关掉 OpenCL 退到 CPU，不会断流。也可在高级参数里手选 dgpu（强制 AMD:DGPU:0）或 cpu。实测 1080p MV 下 CPU DIS 约 5.5ms/帧，比 OpenCL 约 18ms/帧还快，6800M 上建议直接用 cpu，最稳。" />
+                    <TextBlock TextWrapping="Wrap" Text="便携包自带 ffmpeg、fsr_framegen、VapourSynth R73、ffms2、ncnn Vulkan 运行时、9 款超分模型（ncnn .param/.bin 与 ONNX 双格式）与精简 Python 3.12。目标机无需安装 Python / ffmpeg / VapourSynth，也无需 Git Bash。" />
+                    <TextBlock TextWrapping="Wrap" Text="超分引擎优先用 vsncnn/ONNX：日志会打印「SPAN 引擎：vsncnn/ONNX」。它比 ncnn Python 路径快约 20%（1080p→4K 实测 182 ms/帧 vs 237 ms/帧），且在 VapourSynth 内部直接出 RGB24，省掉一次 4K float→uint8 转换。9 款模型都带 ONNX 权重；若某模型的 ONNX 缺失或 vsncnn 加载失败，程序自动回退到 ncnn .param/.bin，不影响出片。ONNX 路径同样按独显优先自动选卡，GPU=-1 时会枚举 Vulkan 设备。" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="模型协议：真人实拍 SPAN / ClearReality 为 CC BY-NC-SA（非商业）；Nomos8k 为 CC BY-4.0；AnimeVideo v3 为 BSD-3-Clause。商用前请自行确认各模型授权，详见 THIRD_PARTY_NOTICES.txt。" />
+                </StackPanel>
+            </Border>
+
+            <Border BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="验收判据" FontWeight="SemiBold" FontSize="16" />
+                    <TextBlock TextWrapping="Wrap" Text="帧数必须正好 2n−1：多 1 = warm-up 泄漏，少 1 = 末次 flush 丢了。音画时长差 ≤100 ms。判重率应接近但略高于理论 pulldown 重复率；若还是 17% 左右的重复帧被送进 SPAN，说明去重没生效。" />
+                    <TextBlock TextWrapping="Wrap" Text="判重只用来找「容器强行提起来的重复帧」，不是找画面相似的帧。只有判重比例、全片分布和帧间距三者都符合某个 pulldown 组合时才去重；静场、黑场、定格造成的相似帧一律保留原始帧，日志会显示「判重证据不足，不去重」。1080i 29.97 这类原生帧率不会去重，时隙率用精确的 29.97 而不是 30，避免目标帧数超过源帧数。" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="不要用 atempo 凑时长，不要用 fps=24 或每 6 帧删 1 来「均匀去重」，不要给 flow 再传 keep 列表（SPAN 已筛过），不要升级到 VapourSynth R82。" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

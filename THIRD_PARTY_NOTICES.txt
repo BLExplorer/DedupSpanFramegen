@@ -1,0 +1,70 @@
+DedupSpanFramegen - Third Party Notices
+======================================
+
+This product bundles third-party components. Each component remains subject to
+its own license. This file is informational and does not grant any rights.
+
+1) Microsoft Windows App SDK 1.8 .......... Microsoft Software License Terms
+   Microsoft .NET 8 runtime ............... MIT License
+   Redistribution of the binplaced files is permitted under Microsoft's terms.
+
+2) AMD FidelityFX FSR Frame Generation DLLs (4.0.2 / 3.1.6) ... MIT License
+   Copyright (c) Advanced Micro Devices, Inc. All rights reserved.
+   "FidelityFX" and "FSR" are trademarks of AMD; this product is not
+   endorsed or sponsored by AMD.
+
+3) VapourSynth R73 ......................... GNU LGPL-2.1-or-later
+   https://www.vapoursynth.com/
+
+4) ffms2.dll (FFmpeg source filter) ........ GNU GPL-3.0 (Windows binary)
+   Upstream source is MIT, but the distributed Windows binary links against
+   GPL-licensed FFmpeg; treat the binary as GPLv3.
+
+5) ncnn 1.0.20261020 (Python wheel) ........ BSD-3-Clause
+   Tencent, https://github.com/Tencent/ncnn
+   Used by scripts/span_ncnn_rgba.py for super-resolution inference.
+   (vsncnn.dll GPL-3.0 from vs-mlrt is still bundled for the legacy path.)
+
+6) ffmpeg.exe / ffprobe.exe ................ GNU GPL-3.0-or-later
+   Build configuration includes --enable-gpl --enable-version3 and
+   libx264 / libx265. Source offers and license text are required on
+   redistribution.
+
+7) Super-resolution models (models/*.param + *.bin AND models/*.onnx) -- see each author's terms:
+   2xLiveActionV1_SPAN_fp16 ............... CC BY-NC-SA 4.0 (jcj83429, OpenModelDB)
+   4xNomos8k_span_otf_weak/medium/strong .. CC BY-4.0 (Helaman, OpenModelDB)
+   ClearReality4x / 4x_ClearRealityV1 ..... CC BY-NC-SA 4.0 (Kim2091, OpenModelDB)
+   realesr-animevideov3-x2/x3/x4 .......... BSD-3-Clause (xinntao, Real-ESRGAN)
+   NC-licensed models are NON-COMMERCIAL; attribution and ShareAlike required.
+   Model licenses do NOT extend to videos produced with the models.
+   ONNX weights origin: 2xLiveActionV1_SPAN_490000.onnx came from OpenModelDB.
+   Nomos8k weak/medium/strong ONNX and animevideov3 x2/x3/x4 ONNX were exported
+   from the authors' official .pth weights using PyTorch + spandrel (opset 17);
+   x2/x3 are the official x4 network with a trailing nearest-neighbour resize,
+   matching Real-ESRGAN's -s 2 / -s 3 behaviour. ClearReality ONNX (fp16 opset 17)
+   came from huggingface.co/Kim2091/ClearRealityV1. The ONNX files carry the same
+   license as their corresponding .pth model listed above.
+
+8) Python 3.12.10 .......................... PSF License
+   NumPy ................................... BSD-3-Clause
+   OpenCV (opencv-python) ................... Apache-2.0
+
+9) rocBLAS / hipBLASLt / TensileLite / origami (AMD) ... MIT License
+   Copyright (c) Advanced Micro Devices, Inc. All rights reserved.
+   Bundled under engine/bin for the ROCm-fast C++/HIP worker
+   (rocblas.dll, libhipblaslt.dll, libtensilelite-host.dll, origami.dll
+   and rocblas/library/*). The AMD HIP driver runtime is supplied by
+   the operating system and is not redistributed here.
+
+IMPORTANT FOR DISTRIBUTION
+--------------------------
+"Free with advertising" is a commercial use. Under the current bundled set,
+items 4 and 6 (GPLv3) and especially item 7 (NC models) prevent clean commercial
+or ad-supported redistribution. Before publishing such a build you must replace
+the NC models with commercially licensed ones and replace or comply with the
+GPL components (provide corresponding source, notices and license texts).
+Nomos8k (CC BY-4.0) and AnimeVideo v3 (BSD-3-Clause) are safe for commercial use
+with attribution.
+
+The MIT license in the LICENSE file applies only to the original source code
+written for this project, not to any of the components above.
